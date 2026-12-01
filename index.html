@@ -329,6 +329,8 @@ textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius
 .appcard h3{font-size:21px;margin-bottom:4px;color:#fff}
 .appcard .tag{display:none;font:800 11px var(--hd);letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:8px}
 .appcard.you .tag{display:block}
+.appcard.flash{animation:flash 1.2s ease 2}
+@keyframes flash{50%{box-shadow:0 0 0 6px var(--orange)}}
 .appcard ol{padding-left:20px;margin-top:10px}
 .appcard li{margin-bottom:8px;font-size:15px}
 .appcard b{font-weight:700}
@@ -730,7 +732,8 @@ textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius
     <h2 class="h2" data-i="gaT">Get the CFT app</h2>
     <p class="lead" data-i="gaP">Install CFT on your phone or computer in a few seconds. It opens like a normal app, updates by itself, and the Learning Corner works even without internet.</p>
     <div class="appnow">
-      <button class="btn hidden" id="installNow" data-i="gaBtn">📲 Install the app now</button>
+      <button class="btn" id="installNow" data-i="gaBtn">📲 Install the app now</button>
+      <span id="gaHint" class="hidden" style="font-size:15px;max-width:560px;color:#ffe0c2"></span>
       <span class="ok hidden" id="appOk" data-i="gaOk">✓ You are already using the CFT app</span>
     </div>
     <div class="appgrid">
@@ -1103,12 +1106,19 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
 
 // installable app
 let deferred=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('installBtn').classList.remove('hidden');document.getElementById('installNow').classList.remove('hidden')});
-document.getElementById('installNow').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;['installBtn','installNow'].forEach(id=>document.getElementById(id).classList.add('hidden'))};
-window.addEventListener('appinstalled',()=>{['installBtn','installNow'].forEach(id=>document.getElementById(id).classList.add('hidden'));document.getElementById('appOk').classList.remove('hidden')});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('installBtn').classList.remove('hidden')});
+document.getElementById('installNow').onclick=async()=>{
+  if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;document.getElementById('installBtn').classList.add('hidden');return}
+  const card=document.querySelector('.appcard.you'), h=document.getElementById('gaHint'), sw=lang==='sw';
+  const msg={acIos:sw?'Kwenye iPhone/iPad, sakinisha kupitia Safari: bonyeza Share ↑ kisha "Add to Home Screen".':'On iPhone/iPad, install from Safari: tap Share ↑, then "Add to Home Screen".',
+    acAndroid:sw?'Fungua tovuti hii kwenye Chrome, kisha bonyeza menyu ⋮ → "Add to Home screen" au "Install app".':'Open this site in Chrome, then tap the ⋮ menu → "Add to Home screen" or "Install app".',
+    acPc:sw?'Tumia Chrome au Edge: bonyeza alama ya kusakinisha (kompyuta yenye mshale) upande wa kulia wa sehemu ya anwani, au menyu ⋮ → "Cast, save and share" → "Install page as app".':'Use Chrome or Edge: click the install icon (a small screen with an arrow) at the right end of the address bar, or the ⋮ menu → "Cast, save and share" → "Install page as app".'}[card.id];
+  h.textContent='👉 '+msg; h.classList.remove('hidden'); card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); card.scrollIntoView({behavior:'smooth',block:'center'});
+};
+window.addEventListener('appinstalled',()=>{['installBtn','installNow','gaHint'].forEach(id=>document.getElementById(id).classList.add('hidden'));document.getElementById('appOk').classList.remove('hidden')});
 (function(){const ua=navigator.userAgent||'';const ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const id=ios?'acIos':/Android/i.test(ua)?'acAndroid':'acPc';document.getElementById(id).classList.add('you');
-  if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){document.getElementById('appOk').classList.remove('hidden')}})();
+  if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){document.getElementById('appOk').classList.remove('hidden');document.getElementById('installNow').classList.add('hidden')}})();
 document.getElementById('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;document.getElementById('installBtn').classList.add('hidden')};
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
