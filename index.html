@@ -318,6 +318,24 @@ textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius
 .pickbar.on{display:block}
 @media (max-width:1020px){.mapwrap{grid-template-columns:1fr}#cftMap{height:420px}}
 
+/* get the app */
+.appsec{background:var(--green-d);color:#fff}
+.appsec .h2{color:#fff}.appsec .lead{color:rgba(255,255,255,.8)}
+.appgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px}
+.appcard{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.18);border-radius:16px;padding:24px}
+.appcard.you{background:#fff;color:var(--ink);border-color:var(--orange)}
+.appcard.you h3{color:var(--green-d)}
+.appcard .dv{font-size:34px;margin-bottom:8px}
+.appcard h3{font-size:21px;margin-bottom:4px;color:#fff}
+.appcard .tag{display:none;font:800 11px var(--hd);letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:8px}
+.appcard.you .tag{display:block}
+.appcard ol{padding-left:20px;margin-top:10px}
+.appcard li{margin-bottom:8px;font-size:15px}
+.appcard b{font-weight:700}
+.appnow{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:24px}
+.appnow .ok{background:#e3f4e1;color:var(--green-d);font-weight:700;border-radius:999px;padding:10px 18px}
+@media (max-width:1020px){.appgrid{grid-template-columns:1fr}}
+
 /* learning corner */
 .learn{background:var(--green-l)}
 .ltabs{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 24px}
@@ -421,6 +439,7 @@ textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius
 
 <header>
   <div class="util"><div class="wrap">
+    <a href="#getapp" class="ml" style="text-decoration:none" data-i="gaLink">📲 Get the app</a>
     <span class="ml-wrap"><button class="ml" onclick="openMembers()" data-i="memLogin">👤 Members login</button></span>
     <div class="lang"><button id="sw" onclick="setLang('sw')">Kiswahili</button><button id="en" class="on" onclick="setLang('en')">English</button></div>
   </div></div>
@@ -480,7 +499,7 @@ textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius
   <h5 data-i="mAbout">About us</h5>
   <a href="#about" data-i="whyK">Why we exist</a><a href="#leaders" data-i="ldT">Leadership</a><a href="#team" data-i="teamT">Founding Members</a><a href="#news" data-i="newsT">News &amp; Events</a><a href="#contact" data-i="conK">Contact</a>
   <h5 data-i="mInv">Get involved</h5>
-  <a href="#involved" data-i="w1T">Volunteer</a><a href="#involved" data-i="w2T">Partner with us</a><a href="#" onclick="openMembers();return false" data-i="memLogin">👤 Members login</a>
+  <a href="#involved" data-i="w1T">Volunteer</a><a href="#involved" data-i="w2T">Partner with us</a><a href="#getapp" data-i="gaLink">📲 Get the app</a><a href="#" onclick="openMembers();return false" data-i="memLogin">👤 Members login</a>
 </div>
 
 <!-- HERO -->
@@ -704,6 +723,27 @@ textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius
   </div>
 </section>
 
+<!-- GET THE APP -->
+<section id="getapp" class="appsec">
+  <div class="wrap">
+    <div class="kicker" style="color:#ffb069" data-i="gaK">Free · No Play Store needed</div>
+    <h2 class="h2" data-i="gaT">Get the CFT app</h2>
+    <p class="lead" data-i="gaP">Install CFT on your phone or computer in a few seconds. It opens like a normal app, updates by itself, and the Learning Corner works even without internet.</p>
+    <div class="appnow">
+      <button class="btn hidden" id="installNow" data-i="gaBtn">📲 Install the app now</button>
+      <span class="ok hidden" id="appOk" data-i="gaOk">✓ You are already using the CFT app</span>
+    </div>
+    <div class="appgrid">
+      <div class="appcard" id="acAndroid"><div class="dv">🤖</div><div class="tag" data-i="gaYou">Your device</div><h3 data-i="gaA">Android phone</h3>
+        <ol><li data-i="gaA1">Open <b>cfttanzania.or.tz</b> in <b>Chrome</b>.</li><li data-i="gaA2">Tap <b>Install app</b>, or Chrome's <b>⋮</b> menu → <b>Add to Home screen</b>.</li><li data-i="gaA3">Tap <b>Install</b>. The CFT icon appears on your home screen.</li></ol></div>
+      <div class="appcard" id="acIos"><div class="dv">🍎</div><div class="tag" data-i="gaYou">Your device</div><h3 data-i="gaI">iPhone / iPad</h3>
+        <ol><li data-i="gaI1">Open <b>cfttanzania.or.tz</b> in <b>Safari</b>.</li><li data-i="gaI2">Tap the <b>Share</b> button (square with an arrow ↑).</li><li data-i="gaI3">Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
+      <div class="appcard" id="acPc"><div class="dv">💻</div><div class="tag" data-i="gaYou">Your device</div><h3 data-i="gaC">Computer</h3>
+        <ol><li data-i="gaC1">Open <b>cfttanzania.or.tz</b> in <b>Chrome</b> or <b>Edge</b>.</li><li data-i="gaC2">Click the <b>install icon</b> at the right end of the address bar.</li><li data-i="gaC3">Click <b>Install</b>. CFT opens in its own window.</li></ol></div>
+    </div>
+  </div>
+</section>
+
 <!-- CONTACT -->
 <section id="contact">
   <div class="wrap contact">
@@ -771,7 +811,7 @@ textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius
       <div><h4 data-i="mWhat">What we do</h4><ul>
         <li><a href="#programmes" data-i="progT">Our Programmes</a></li><li><a href="#map" data-i="mpK">Where we work</a></li><li><a href="#objectives" data-i="objT">Our Objectives</a></li><li><a href="#field" data-i="nField">From the field</a></li><li><a href="#learn" data-i="lrT">Wildlife Learning Corner</a></li></ul></div>
       <div><h4 data-i="mAbout">About us</h4><ul>
-        <li><a href="#about" data-i="whyK">Why we exist</a></li><li><a href="#leaders" data-i="ldT">Leadership</a></li><li><a href="#team" data-i="teamT">Founding Members</a></li><li><a href="#news" data-i="newsT">News &amp; Events</a></li><li><a href="#" onclick="openMembers();return false" data-i="memLogin">👤 Members login</a></li></ul></div>
+        <li><a href="#about" data-i="whyK">Why we exist</a></li><li><a href="#leaders" data-i="ldT">Leadership</a></li><li><a href="#team" data-i="teamT">Founding Members</a></li><li><a href="#news" data-i="newsT">News &amp; Events</a></li><li><a href="#getapp" data-i="gaLink">📲 Get the app</a></li><li><a href="#" onclick="openMembers();return false" data-i="memLogin">👤 Members login</a></li></ul></div>
       <div><h4 data-i="conK">Contact</h4><p>West Buhongwa Street, Buhongwa<br>Nyamagana, Mwanza, Tanzania<br>P.O. Box, Mwanza<br><a href="mailto:charityfoundationtanzaniacft@gmail.com">charityfoundationtanzaniacft@gmail.com</a></p></div>
     </div>
     <div class="copy"><span>© <span id="yr"></span> Charity Foundation CFT Tanzania</span><span data-i="madeTz">Mwanza, Tanzania</span></div>
@@ -965,6 +1005,11 @@ const SW = {
   k1:"Jumla ya michango", k2:"Michango yako", thDate:"Tarehe", thMember:"Mwanachama", thPurpose:"Madhumuni", thAmount:"Kiasi",
   amount:"Kiasi (TSh)", purpose:"Madhumuni", oMonthly:"Mchango wa mwezi", oProject:"Mfuko wa mradi", oEmergency:"Msaada wa dharura", add:"Ongeza",
   install:"📲 Pakua programu",
+  gaK:"Bure · Hakuna haja ya Play Store", gaT:"Pakua programu ya CFT", gaP:"Sakinisha CFT kwenye simu au kompyuta yako kwa sekunde chache. Hufunguka kama programu ya kawaida, hujisasisha yenyewe, na Kona ya Kujifunza hufanya kazi hata bila mtandao.",
+  gaBtn:"📲 Sakinisha programu sasa", gaOk:"✓ Tayari unatumia programu ya CFT", gaYou:"Kifaa chako", gaLink:"📲 Pakua programu",
+  gaA:"Simu ya Android", gaA1:"Fungua <b>cfttanzania.or.tz</b> kwenye <b>Chrome</b>.", gaA2:"Bonyeza <b>Pakua programu</b>, au menyu ya Chrome <b>⋮</b> → <b>Add to Home screen</b>.", gaA3:"Bonyeza <b>Install</b>. Alama ya CFT itaonekana kwenye skrini ya simu yako.",
+  gaI:"iPhone / iPad", gaI1:"Fungua <b>cfttanzania.or.tz</b> kwenye <b>Safari</b>.", gaI2:"Bonyeza kitufe cha <b>Share</b> (kisanduku chenye mshale ↑).", gaI3:"Chagua <b>Add to Home Screen</b>, kisha <b>Add</b>.",
+  gaC:"Kompyuta", gaC1:"Fungua <b>cfttanzania.or.tz</b> kwenye <b>Chrome</b> au <b>Edge</b>.", gaC2:"Bonyeza <b>alama ya kusakinisha</b> upande wa kulia wa sehemu ya anwani.", gaC3:"Bonyeza <b>Install</b>. CFT itafunguka kwenye dirisha lake.",
   ldK:"Leadership", ldT:"Uongozi", dmK:"Ujumbe kutoka kwa Mkurugenzi wetu",
   dm1:"Karibu! Karibu Charity Foundation CFT Tanzania.",
   dm2:"Tulianzisha CFT kwa sababu tunaamini kwamba kulinda wanyamapori na maliasili za Tanzania kunakwenda sambamba na kuboresha maisha ya watu wanaoishi pamoja nao. Wanachama wetu waanzilishi wana uzoefu wa miaka mingi katika uhifadhi, elimu kwa jamii na kufanya kazi na vijiji na shule zilizo jirani na maeneo yaliyohifadhiwa.",
@@ -1058,7 +1103,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
 
 // installable app
 let deferred=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('installBtn').classList.remove('hidden')});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('installBtn').classList.remove('hidden');document.getElementById('installNow').classList.remove('hidden')});
+document.getElementById('installNow').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;['installBtn','installNow'].forEach(id=>document.getElementById(id).classList.add('hidden'))};
+window.addEventListener('appinstalled',()=>{['installBtn','installNow'].forEach(id=>document.getElementById(id).classList.add('hidden'));document.getElementById('appOk').classList.remove('hidden')});
+(function(){const ua=navigator.userAgent||'';const ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const id=ios?'acIos':/Android/i.test(ua)?'acAndroid':'acPc';document.getElementById(id).classList.add('you');
+  if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){document.getElementById('appOk').classList.remove('hidden')}})();
 document.getElementById('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;document.getElementById('installBtn').classList.add('hidden')};
 if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
