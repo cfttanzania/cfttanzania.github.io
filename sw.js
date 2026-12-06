@@ -1,6 +1,6 @@
 // Offline support: caches the site so the app opens without internet.
-const CACHE = 'cft-v24';
-const FILES = ['./', 'index.html', 'manifest.json', 'firebase-config.js', 'extras.js',
+const CACHE = 'cft-v25';
+const FILES = ['./', 'index.html', 'manifest.json', 'firebase-config.js?v=24', 'extras.js?v=24',
   'img/emblem.png', 'img/icon-192.png', 'img/icon-512.png', 'img/logo.jpg', 'img/hero.jpg',
   'img/trees.jpg', 'img/birds.jpg', 'img/garden.jpg', 'img/poultry.jpg',
   'img/maize.jpg', 'img/daud.jpg', 'img/marry.jpg', 'img/geofrey.jpg',
