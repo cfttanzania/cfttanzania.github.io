@@ -197,13 +197,12 @@
   const HQ = { id: 'hq', name: 'CFT Head Office', type: 'office', region: 'Mwanza', lat: -2.6, lng: 32.89,
     desc: 'West Buhongwa Street, Buhongwa Ward, Nyamagana District, Mwanza (approximate location).',
     descSw: 'Mtaa wa West Buhongwa, Kata ya Buhongwa, Wilaya ya Nyamagana, Mwanza (mahali pa takriban).' };
-  // CFT is registered to operate across the whole of Tanzania: all 31 regions (regional centres, approximate)
+  // CFT is registered to operate in Tanzania Mainland: all 26 regions (regional centres, approximate)
   const REGIONS = [['Arusha',-3.37,36.68],['Dar es Salaam',-6.79,39.21],['Dodoma',-6.17,35.74],['Geita',-2.87,32.23],['Iringa',-7.77,35.69],
     ['Kagera',-1.33,31.81],['Katavi',-6.34,31.07],['Kigoma',-4.88,29.63],['Kilimanjaro',-3.35,37.34],['Lindi',-9.99,39.71],['Manyara',-4.21,35.75],
-    ['Mara',-1.5,33.8],['Mbeya',-8.9,33.46],['Mjini Magharibi',-6.16,39.2],['Morogoro',-6.82,37.66],['Mtwara',-10.27,40.18],['Mwanza',-2.52,32.9],
-    ['Njombe',-9.33,34.77],['Pemba North',-5.06,39.73],['Pemba South',-5.25,39.77],['Pwani',-6.77,38.92],['Rukwa',-7.97,31.62],['Ruvuma',-10.68,35.65],
-    ['Shinyanga',-3.66,33.42],['Simiyu',-2.8,33.99],['Singida',-4.82,34.74],['Songwe',-9.11,32.93],['Tabora',-5.02,32.8],['Tanga',-5.07,39.1],
-    ['Unguja North',-5.88,39.25],['Unguja South',-6.13,39.31]];
+    ['Mara',-1.5,33.8],['Mbeya',-8.9,33.46],['Morogoro',-6.82,37.66],['Mtwara',-10.27,40.18],['Mwanza',-2.52,32.9],
+    ['Njombe',-9.33,34.77],['Pwani',-6.77,38.92],['Rukwa',-7.97,31.62],['Ruvuma',-10.68,35.65],
+    ['Shinyanga',-3.66,33.42],['Simiyu',-2.8,33.99],['Singida',-4.82,34.74],['Songwe',-9.11,32.93],['Tabora',-5.02,32.8],['Tanga',-5.07,39.1]];
   let regionLayer = null;
   let places = [HQ], map = null, layer = null, markers = {}, picking = false;
   const pDesc = p => (L() === 'sw' && p.descSw) ? p.descSw : (p.desc || '');
@@ -212,7 +211,7 @@
   function renderPlaces() {
     const list = $('pList2'); if (!list) return;
     $('msPlaces').textContent = places.length; $('msRegions').textContent = REGIONS.length;
-    const cov = $('mCover'); if (cov) cov.innerHTML = t('🇹🇿 <b>Nationwide:</b> CFT is registered to operate in all 31 regions of Tanzania. Shaded dots mark each region; pins mark our offices and project sites.', '🇹🇿 <b>Kitaifa:</b> CFT imesajiliwa kufanya kazi katika mikoa yote 31 ya Tanzania. Vitone vinaonyesha kila mkoa; alama zinaonyesha ofisi na maeneo ya miradi yetu.');
+    const cov = $('mCover'); if (cov) cov.innerHTML = t('🇹🇿 <b>Tanzania Mainland:</b> CFT is registered to operate in all 26 regions of Tanzania Mainland. Shaded dots mark each region; pins mark our offices and project sites.', '🇹🇿 <b>Tanzania Bara:</b> CFT imesajiliwa kufanya kazi katika mikoa yote 26 ya Tanzania Bara. Vitone vinaonyesha kila mkoa; alama zinaonyesha ofisi na maeneo ya miradi yetu.');
     $('msProj').textContent = places.filter(p => p.type === 'project').length;
     $('mLegend').innerHTML = Object.keys(TYPES).map(k => `<span>${TYPES[k].e} ${esc(tName(k))}</span>`).join('');
     list.innerHTML = places.map(p => `<button class="pitem" onclick="cftFly('${p.id}')"><span class="pe">${(TYPES[p.type] || TYPES.project).e}</span><span><b>${esc(p.name)}</b><small>${esc(tName(p.type))} · ${esc(p.region || '')}</small></span></button>`).join('');

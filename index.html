@@ -246,6 +246,11 @@ input:focus,select:focus{outline:2px solid var(--green);border-color:transparent
 .dash-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
 .kpi{background:var(--cream);border-radius:12px;padding:14px}
+.vbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 16px}
+.vhead{font-size:14px;color:var(--green-d);margin-bottom:8px}
+.vrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.vrow b{display:block;font-size:22px;color:var(--green-d)}.vrow span{font-size:12.5px;color:var(--muted)}
+.vbox small{display:block;margin-top:8px;font-size:11.5px;color:var(--muted)}
 .kpi span{font-size:13px;color:var(--muted)}
 .kpi b{display:block;font:800 22px var(--hd);color:var(--green-d)}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -570,13 +575,13 @@ textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius
 <section id="map" class="mapsec">
   <div class="wrap">
     <div class="kicker" data-i="mpK">Where we work</div>
-    <h2 class="h2" data-i="mpT">Our operations across Tanzania</h2>
-    <p class="lead" data-i="mpP">CFT works with communities, schools and partners across the country. Tap a marker or a place in the list to learn more.</p>
+    <h2 class="h2" data-i="mpT">Our operations across Tanzania Mainland</h2>
+    <p class="lead" data-i="mpP">CFT works with communities, schools and partners across Tanzania Mainland. Tap a marker or a place in the list to learn more.</p>
     <div class="mapwrap">
       <div id="cftMap"><div class="mapfall" data-i="mpLoad">Loading map…</div></div>
       <div>
         <div class="mstats"><div><b id="msPlaces">1</b><span data-i="msP">Places</span></div><div><b id="msRegions">1</b><span data-i="msR">Regions</span></div><div><b id="msProj">0</b><span data-i="msJ">Projects</span></div></div>
-        <p class="mcover" id="mCover">🇹🇿 <b>Nationwide:</b> CFT is registered to operate in all 31 regions of Tanzania.</p>
+        <p class="mcover" id="mCover">🇹🇿 <b>Tanzania Mainland:</b> CFT is registered to operate in all 26 regions of Tanzania Mainland.</p>
         <div class="mlegend" id="mLegend"></div>
         <div class="plist" id="pList2"></div>
       </div>
@@ -854,6 +859,9 @@ textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius
     </div>
     <div id="dash" class="hidden">
       <div class="dash-top"><h3 style="font-size:22px;color:var(--green-d)"><span data-i="welcome">Welcome</span>, <span id="who"></span></h3><button class="btn outline sm" onclick="logout()" data-i="signOut">Sign out</button></div>
+      <div class="vbox"><div class="vhead">👁 <b data-i="vlT">Website visitors</b></div>
+        <div class="vrow"><div><b id="vToday">–</b><span data-i="vlD">Today</span></div><div><b id="vWeek">–</b><span data-i="vlW">Last 7 days</span></div><div><b id="vAll">–</b><span data-i="vlA">Total</span></div></div>
+        <small data-i="vlN">Counted since 7 Dec 2026. Each phone or computer is counted once per day.</small></div>
       <div class="tabs hidden" id="tabs">
         <button class="on" data-tab="pContrib" onclick="tab(this)" data-i="tbC">Contributions</button>
         <button data-tab="pInbox" onclick="tab(this)"><span data-i="tbI">Inbox</span> <span class="badge hidden" id="inBadge">0</span></button>
@@ -887,7 +895,7 @@ textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius
           <label data-i="plName">Place name</label><input id="plName" required maxlength="120" placeholder="e.g. Buhongwa Primary School">
           <div class="two">
             <div><label data-i="plType">Type</label><select id="plType"><option value="project" data-i="tyProj">Project site</option><option value="school" data-i="tySch">School</option><option value="community" data-i="tyCom">Community / village</option><option value="partner" data-i="tyPar">Partner</option><option value="office" data-i="tyOff">Office</option></select></div>
-            <div><label data-i="plRegion">Region</label><select id="plRegion" required><option value="">—</option><option>Arusha</option><option>Dar es Salaam</option><option>Dodoma</option><option>Geita</option><option>Iringa</option><option>Kagera</option><option>Katavi</option><option>Kigoma</option><option>Kilimanjaro</option><option>Lindi</option><option>Manyara</option><option>Mara</option><option>Mbeya</option><option>Mjini Magharibi</option><option>Morogoro</option><option>Mtwara</option><option>Mwanza</option><option>Njombe</option><option>Pemba North</option><option>Pemba South</option><option>Pwani</option><option>Rukwa</option><option>Ruvuma</option><option>Shinyanga</option><option>Simiyu</option><option>Singida</option><option>Songwe</option><option>Tabora</option><option>Tanga</option><option>Unguja North</option><option>Unguja South</option></select></div>
+            <div><label data-i="plRegion">Region</label><select id="plRegion" required><option value="">—</option><option>Arusha</option><option>Dar es Salaam</option><option>Dodoma</option><option>Geita</option><option>Iringa</option><option>Kagera</option><option>Katavi</option><option>Kigoma</option><option>Kilimanjaro</option><option>Lindi</option><option>Manyara</option><option>Mara</option><option>Mbeya</option><option>Morogoro</option><option>Mtwara</option><option>Mwanza</option><option>Njombe</option><option>Pwani</option><option>Rukwa</option><option>Ruvuma</option><option>Shinyanga</option><option>Simiyu</option><option>Singida</option><option>Songwe</option><option>Tabora</option><option>Tanga</option></select></div>
           </div>
           <label data-i="plDesc">Short description (English)</label><textarea id="plDesc" maxlength="600" style="min-height:70px"></textarea>
           <label data-i="plDescSw">Short description in Kiswahili (optional)</label><textarea id="plDescSw" maxlength="600" style="min-height:70px"></textarea>
@@ -1027,7 +1035,8 @@ const SW = {
   dm3:"Kupitia kazi zetu katika uhifadhi, kilimo kinachohimili mabadiliko ya tabianchi, uwezeshaji wa jamii, elimu na ulinzi wa mtoto, tunataka kusaidia kujenga jamii imara zaidi, zenye afya bora na zilizojiandaa vyema kwa siku zijazo.",
   dm4:"Tunawakaribisha kwa moyo mkunjufu jamii, wadau, wanaojitolea na marafiki kutembea safari hii pamoja nasi. Kwa pamoja, tunaweza kujenga mustakabali endelevu kwa Tanzania.",
   teamP2:"Wahifadhi na waelimishaji wenye uzoefu wanaofanya kazi na jamii zinazoishi jirani na maeneo yaliyohifadhiwa nchini Tanzania.",
-  mpK:"Tunapofanya kazi", mpT:"Shughuli zetu kote Tanzania", mpP:"CFT inafanya kazi na jamii, shule na wadau kote nchini. Bonyeza alama au mahali kwenye orodha kujua zaidi.", mpLoad:"Ramani inapakia…",
+  mpK:"Tunapofanya kazi", mpT:"Shughuli zetu kote Tanzania Bara", mpP:"CFT inafanya kazi na jamii, shule na wadau kote Tanzania Bara. Bonyeza alama au mahali kwenye orodha kujua zaidi.", mpLoad:"Ramani inapakia…",
+  vlT:"Wageni wa tovuti", vlD:"Leo", vlW:"Siku 7 zilizopita", vlA:"Jumla", vlN:"Wanahesabiwa tangu 7 Des 2026. Kila simu au kompyuta inahesabiwa mara moja kwa siku.",
   msP:"Maeneo", msR:"Mikoa", msJ:"Miradi", tbM:"Maeneo ya ramani", plName:"Jina la mahali", plType:"Aina", plRegion:"Mkoa", plDesc:"Maelezo mafupi (Kiingereza)", plDescSw:"Maelezo mafupi kwa Kiswahili (si lazima)", plLoc:"Mahali", plPick:"📍 Chagua kwenye ramani", plAdd:"Ongeza kwenye ramani", plOn:"Yaliyo kwenye ramani",
   tyProj:"Eneo la mradi", tySch:"Shule", tyCom:"Jamii / kijiji", tyPar:"Mshirika", tyOff:"Ofisi", pickMsg:"📍 Bonyeza kwenye ramani kuchagua mahali",
   lrK:"Kwa wanafunzi, walimu na jamii", lrT:"Kona ya Kujifunza kuhusu Wanyamapori", lrP:"Wafahamu wanyama na miti ya Tanzania, jifunze kuishi salama na wanyamapori, na ujipime kwa chemsha bongo.",
@@ -1202,6 +1211,25 @@ if (cfg && cfg.apiKey) {
     F.onSnapshot(F.query(F.collection(db, 'news'), F.orderBy('created', 'desc'), F.limit(9)),
       snap => { news = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderNews(); window.renderMine && renderMine(); }, () => {});
 
+    // ---------- visitor counter (each device once per day, Tanzania time) ----------
+    const tzDay = o => new Date(Date.now() + 3 * 3600e3 - (o || 0) * 864e5).toISOString().slice(0, 10);
+    try {
+      const today = tzDay();
+      if (localStorage.getItem('cft-v') !== today) {
+        const inc = { n: F.increment(1) };
+        Promise.all([F.setDoc(F.doc(db, 'stats', 'd-' + today), inc, { merge: true }), F.setDoc(F.doc(db, 'stats', 'total'), inc, { merge: true })])
+          .then(() => { try { localStorage.setItem('cft-v', today); } catch (e) {} }).catch(() => {});
+      }
+    } catch (e) {}
+    const loadVisits = async () => {
+      try {
+        const days = await Promise.all([0, 1, 2, 3, 4, 5, 6].map(o => F.getDoc(F.doc(db, 'stats', 'd-' + tzDay(o)))));
+        const n = s => (s.exists() && s.data().n) || 0, tot = await F.getDoc(F.doc(db, 'stats', 'total'));
+        $('vToday').textContent = n(days[0]).toLocaleString(); $('vWeek').textContent = days.reduce((a, s) => a + n(s), 0).toLocaleString();
+        $('vAll').textContent = n(tot).toLocaleString();
+      } catch (e) { ['vToday', 'vWeek', 'vAll'].forEach(id => $(id).textContent = '–'); }
+    };
+
     // ---------- members: auth ----------
     window.fbLogin = async () => {
       $('fbErr').textContent = '';
@@ -1311,6 +1339,8 @@ if (cfg && cfg.apiKey) {
       snap => { places = snap.docs.map(d => ({ id: d.id, ...d.data() })); window.cftSetPlaces && cftSetPlaces(places); window.renderPlAdmin && renderPlAdmin(); }, () => {});
     window.fbAddPlace = async () => {
       const lat = parseFloat($('plLat').value), lng = parseFloat($('plLng').value);
+      const znz = (lat <= -5.65 && lat >= -6.55 && lng >= 39.12 && lng <= 39.65) || (lat <= -4.8 && lat >= -5.55 && lng >= 39.5 && lng <= 39.95);
+      if (znz) { $('plMsg').style.color = '#b3261e'; $('plMsg').textContent = T('That location is in Zanzibar. CFT is registered for Tanzania Mainland only.', 'Mahali hapo ni Zanzibar. CFT imesajiliwa kwa Tanzania Bara pekee.'); return; }
       if (!(lat >= -12.5 && lat <= -0.5 && lng >= 29 && lng <= 41)) { $('plMsg').style.color = '#b3261e'; $('plMsg').textContent = T('That location is outside Tanzania. Use "Pick on map".', 'Mahali hapo ni nje ya Tanzania. Tumia "Chagua kwenye ramani".'); return; }
       $('plBtn').disabled = true; $('plMsg').style.color = ''; $('plMsg').textContent = T('Saving…', 'Inahifadhi…');
       try {
@@ -1337,6 +1367,7 @@ if (cfg && cfg.apiKey) {
       $('login').classList.add('hidden'); $('dash').classList.remove('hidden');
       $('who').textContent = u.displayName || u.email;
       $('nameBox').classList.toggle('hidden', !!u.displayName);
+      loadVisits();
       unsubs.push(F.onSnapshot(F.query(F.collection(db, 'contributions'), F.orderBy('created', 'desc')),
         snap => { rows = snap.docs.map(d => d.data()); renderRows(); }, () => { rows = []; renderRows(); }));
       if (isAdmin) {
