@@ -6,7 +6,9 @@ window.CFT_FIREBASE = {
   projectId: "cft-tanzania",
   storageBucket: "cft-tanzania.firebasestorage.app",
   messagingSenderId: "244889001040",
-  appId: "1:244889001040:web:ecdfca5ab15af0f9f30555"
+  appId: "1:244889001040:web:ecdfca5ab15af0f9f30555",
+  // Google Analytics ID (looks like "G-XXXXXXXXXX"). Paste it here to start counting visitors.
+  measurementId: "G-S8SFFNEXX4"
 };
 
 // Who can read the Inbox and post news. Must match the list in the Firestore rules.

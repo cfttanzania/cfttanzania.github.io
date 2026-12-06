@@ -940,6 +940,14 @@ textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius
 
 <script src="firebase-config.js"></script>
 <script>
+// Visitor statistics (Google Analytics). Runs only when a measurementId is set in firebase-config.js.
+(function(){var id=(window.CFT_FIREBASE||{}).measurementId;if(!id)return;
+var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);
+window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+gtag('js',new Date());gtag('config',id,{app_mode:matchMedia('(display-mode: standalone)').matches?'installed_app':'browser'});
+addEventListener('appinstalled',function(){gtag('event','app_installed')});})();
+</script>
+<script>
 const SW = {
   ann:"Shirika lisilo la kiserikali linalohudumia jamii kote Tanzania · Na. 00NGO/R/10502", annBtn:"Shirikiana nasi",
   memLogin:"👤 Wanachama: Ingia",
