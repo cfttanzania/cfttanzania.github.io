@@ -246,6 +246,11 @@ input:focus,select:focus{outline:2px solid var(--green);border-color:transparent
 .dash-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
 .kpi{background:var(--cream);border-radius:12px;padding:14px}
+.tpick{display:flex;flex-wrap:wrap;gap:8px}
+.tpick label{margin:0;cursor:pointer}.tpick input{position:absolute;opacity:0;pointer-events:none}
+.tpick span{display:inline-block}.tpick label>span{padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:14.5px;background:#fff}
+.tpick input:checked+span{border-color:var(--green-d);background:var(--green-d);color:#fff;font-weight:600}
+.tpick input:focus-visible+span{outline:2px solid var(--orange,#d4640c);outline-offset:2px}
 .vbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 16px}
 .vhead{font-size:14px;color:var(--green-d);margin-bottom:8px}
 .vrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
@@ -894,7 +899,7 @@ textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius
         <form id="placeForm" onsubmit="event.preventDefault();window.fbAddPlace&&fbAddPlace()">
           <label data-i="plName">Place name</label><input id="plName" required maxlength="120" placeholder="e.g. Buhongwa Primary School">
           <div class="two">
-            <div><label data-i="plType">Type</label><select id="plType"><option value="project" data-i="tyProj">Project site</option><option value="school" data-i="tySch">School</option><option value="community" data-i="tyCom">Community / village</option><option value="partner" data-i="tyPar">Partner</option><option value="office" data-i="tyOff">Office</option></select></div>
+            <div style="grid-column:1/-1"><label data-i="plType">Type</label><div class="tpick" id="plType"><label><input type="radio" name="plType" value="project" checked><span>🌱 <span data-i="tyProj">Project site</span></span></label><label><input type="radio" name="plType" value="school"><span>🏫 <span data-i="tySch">School</span></span></label><label><input type="radio" name="plType" value="community"><span>🏘️ <span data-i="tyCom">Community / village</span></span></label><label><input type="radio" name="plType" value="partner"><span>🤝 <span data-i="tyPar">Partner</span></span></label><label><input type="radio" name="plType" value="office"><span>🏢 <span data-i="tyOff">Office</span></span></label></div></div>
             <div><label data-i="plRegion">Region</label><select id="plRegion" required><option value="">—</option><option>Arusha</option><option>Dar es Salaam</option><option>Dodoma</option><option>Geita</option><option>Iringa</option><option>Kagera</option><option>Katavi</option><option>Kigoma</option><option>Kilimanjaro</option><option>Lindi</option><option>Manyara</option><option>Mara</option><option>Mbeya</option><option>Morogoro</option><option>Mtwara</option><option>Mwanza</option><option>Njombe</option><option>Pwani</option><option>Rukwa</option><option>Ruvuma</option><option>Shinyanga</option><option>Simiyu</option><option>Singida</option><option>Songwe</option><option>Tabora</option><option>Tanga</option></select></div>
           </div>
           <label data-i="plDesc">Short description (English)</label><textarea id="plDesc" maxlength="600" style="min-height:70px"></textarea>
@@ -1347,9 +1352,9 @@ if (cfg && cfg.apiKey) {
       if (!(lat >= -12.5 && lat <= -0.5 && lng >= 29 && lng <= 41)) { $('plMsg').style.color = '#b3261e'; $('plMsg').textContent = T('That location is outside Tanzania. Use "Pick on map".', 'Mahali hapo ni nje ya Tanzania. Tumia "Chagua kwenye ramani".'); return; }
       $('plBtn').disabled = true; $('plMsg').style.color = ''; $('plMsg').textContent = T('Saving…', 'Inahifadhi…');
       try {
-        await F.addDoc(F.collection(db, 'places'), { name: $('plName').value.trim(), type: $('plType').value, region: $('plRegion').value,
+        await F.addDoc(F.collection(db, 'places'), { name: $('plName').value.trim(), type: (document.querySelector('input[name=plType]:checked') || {}).value || 'project', region: $('plRegion').value,
           desc: $('plDesc').value.trim(), descSw: $('plDescSw').value.trim(), lat, lng, created: F.serverTimestamp() });
-        const tl = $('plType').selectedOptions[0].textContent;
+        const tl = document.querySelector('input[name=plType]:checked').parentNode.textContent.trim();
         $('placeForm').reset(); $('plMsg').textContent = T('✓ Added as ' + tl + '. It now shows on the map.', '✓ Imeongezwa kama ' + tl + '. Sasa inaonekana kwenye ramani.');
       } catch (e) { $('plMsg').style.color = '#b3261e'; $('plMsg').textContent = T('Could not save. Check your internet and try again.', 'Imeshindikana kuhifadhi. Angalia mtandao kisha ujaribu tena.'); }
       $('plBtn').disabled = false;
