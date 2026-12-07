@@ -1152,6 +1152,8 @@ hero.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
 hero.addEventListener('touchend',e=>{if(tx===null)return; const dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>50){go(cur+(dx<0?1:-1));restart()} tx=null});
 
 document.getElementById('yr').textContent=new Date().getFullYear();
+// Scrolling the page over a selected drop-down must not change its value
+document.querySelectorAll('select').forEach(s=>{s.addEventListener('change',()=>s.blur());s.addEventListener('wheel',()=>{if(document.activeElement===s)s.blur()},{passive:true})});
 if(store('cft-lang')==='sw') setLang('sw'); else {document.querySelector('.den').classList.add('on'); renderRows()}
 const saved=store('cft-user'); if(saved){user=saved; showDash()}
 </script>
@@ -1334,6 +1336,7 @@ if (cfg && cfg.apiKey) {
     window.fbDelNews = id => { if (!askYes(T('Delete this post from the website?', 'Futa chapisho hili kwenye tovuti?'))) return; F.deleteDoc(F.doc(db, 'news', id)); };
 
     // ---------- map places ----------
+    const PTYPE = { project: ['🌱 Project site', '🌱 Eneo la mradi'], school: ['🏫 School', '🏫 Shule'], community: ['🏘️ Community / village', '🏘️ Jamii / kijiji'], partner: ['🤝 Partner', '🤝 Mshirika'], office: ['🏢 Office', '🏢 Ofisi'] };
     let places = [];
     F.onSnapshot(F.query(F.collection(db, 'places'), F.orderBy('created', 'desc')),
       snap => { places = snap.docs.map(d => ({ id: d.id, ...d.data() })); window.cftSetPlaces && cftSetPlaces(places); window.renderPlAdmin && renderPlAdmin(); }, () => {});
@@ -1346,13 +1349,14 @@ if (cfg && cfg.apiKey) {
       try {
         await F.addDoc(F.collection(db, 'places'), { name: $('plName').value.trim(), type: $('plType').value, region: $('plRegion').value,
           desc: $('plDesc').value.trim(), descSw: $('plDescSw').value.trim(), lat, lng, created: F.serverTimestamp() });
-        $('placeForm').reset(); $('plMsg').textContent = T('✓ Added. It now shows on the map.', '✓ Imeongezwa. Sasa inaonekana kwenye ramani.');
+        const tl = $('plType').selectedOptions[0].textContent;
+        $('placeForm').reset(); $('plMsg').textContent = T('✓ Added as ' + tl + '. It now shows on the map.', '✓ Imeongezwa kama ' + tl + '. Sasa inaonekana kwenye ramani.');
       } catch (e) { $('plMsg').style.color = '#b3261e'; $('plMsg').textContent = T('Could not save. Check your internet and try again.', 'Imeshindikana kuhifadhi. Angalia mtandao kisha ujaribu tena.'); }
       $('plBtn').disabled = false;
     };
     window.renderPlAdmin = () => {
       if (!isAdmin) return;
-      $('plAdmin').innerHTML = places.length ? places.map(p => `<div class="mine"><div><b>${esc(p.name)}</b><br><span style="color:var(--muted)">${esc(p.region || '')}</span></div><button class="chip danger" onclick="fbDelPlace('${p.id}')">🗑</button></div>`).join('')
+      $('plAdmin').innerHTML = places.length ? places.map(p => `<div class="mine"><div><b>${esc(p.name)}</b><br><span style="color:var(--muted)">${esc(PTYPE[p.type] ? T(PTYPE[p.type][0], PTYPE[p.type][1]) : (p.type || ''))} · ${esc(p.region || '')}</span></div><button class="chip danger" onclick="fbDelPlace('${p.id}')">🗑</button></div>`).join('')
         : `<p class="empty-s">${T('Only the head office is on the map so far.', 'Kwa sasa ni ofisi kuu pekee iliyo kwenye ramani.')}</p>`;
     };
     window.fbDelPlace = id => { if (!askYes(T('Remove this place from the map?', 'Ondoa mahali hapa kwenye ramani?'))) return; F.deleteDoc(F.doc(db, 'places', id)); };
