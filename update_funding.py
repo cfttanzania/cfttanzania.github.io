@@ -18,6 +18,14 @@ TOPIC = ['environment', 'climate', 'biodiversity', 'forest', 'tree', 'agricultur
 SKIP_URL = ['/fellowships/', '/scholarship', '/events/', '/articles/']
 SKIP_TITLE = ['fellowship', 'residency', 'scholarship', 'phd', 'artist', 'music', 'film', 'journalis', 'internship', 'conference',
               'questions to ask', 'how to', 'tips', 'guide to', 'lessons', 'mistakes', 'ways to', 'what is', 'understanding']
+# a title naming one of these places (and no African one) is a call for that country only
+ELSEWHERE = ['solomon islands', 'papua new guinea', 'vanuatu', 'fiji', 'samoa', 'tonga', 'maldives', 'sri lanka', 'india', 'pakistan',
+             'bangladesh', 'nepal', 'bhutan', 'indonesia', 'philippines', 'vietnam', 'cambodia', 'laos', 'myanmar', 'thailand', 'malaysia',
+             'mongolia', 'china', 'japan', 'korea', 'australia', 'new zealand', 'pacific', 'caribbean', 'jamaica', 'haiti', 'latin america',
+             'mexico', 'guatemala', 'honduras', 'brazil', 'colombia', 'peru', 'bolivia', 'ecuador', 'argentina', 'chile', 'canada',
+             'united states', 'u.s.', ' us ', 'united kingdom', ' uk ', 'ireland', 'europe', 'ukraine', 'moldova', 'georgia', 'armenia',
+             'balkans', 'serbia', 'kosovo', 'albania', 'turkey', 'lebanon', 'jordan', 'syria', 'iraq', 'yemen', 'afghanistan', 'central asia',
+             'kazakhstan', 'kyrgyz', 'uzbekistan', 'tajikistan', 'middle east']
 MONTHS = {m: i for i, m in enumerate(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], 1)}
 
 def get(url):
@@ -66,6 +74,8 @@ def judge(title, desc, url, hint=None):
     paren = re.search(r'\(([^)]+)\)\s*$', title)
     if paren and not has(paren.group(1).lower(), TZ + AFRICA + ['global', 'international', 'worldwide']):
         return None  # a call for one named non-African country
+    if has(' ' + t + ' ', ELSEWHERE) and not has(t, TZ + AFRICA):
+        return None
     if has(text, TZ):
         where = 'Tanzania'
     elif hint == 'Africa' or has(text, AFRICA):
