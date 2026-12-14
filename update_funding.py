@@ -52,8 +52,10 @@ def judge(title, desc, url, hint=None):
     t, text = title.lower(), (title + ' ' + desc).lower()
     if has(url.lower(), SKIP_URL) or has(t, SKIP_TITLE):
         return None
-    if not deadline(desc) and not has(t, CALL_WORDS):
+    if not deadline(desc) and not re.match(r'(call for|request for|rfp|apply|applications? (open|invited)|open call|submit|expressions? of interest|nominations open|grants? (for|to support|available))', t):
         return None  # an article or guide, not a funding call
+    if re.match(r'(\d+ |who |where |how |what |why |finding |top )', t):
+        return None
     if hint == 'Tanzania':
         return 'Tanzania'
     paren = re.search(r'\(([^)]+)\)\s*$', title)
@@ -78,20 +80,23 @@ def main():
         old = []
     today = datetime.date.today().isoformat()
     # old entries are judged again with today's rules; they keep the day they were first added
+    stats = {}
     seen = {i['link']: i for i in old if judge(i['title'], i.get('summary', ''), i['link'], i['where'] if i['where'] == 'Tanzania' else None)}
     for feed, hint in FEEDS:
         try:
             root = ET.fromstring(get(feed))
         except Exception as e:
             print('skip', feed, e)
+            stats[feed] = 'error: %s' % e
             continue
-        n = 0
+        n = total = 0
         for it in root.iter('item'):
             title = clean(it.findtext('title'))
             link = (it.findtext('link') or '').strip()
             desc = clean(it.findtext('description'))
             if not title or not link:
                 continue
+            total += 1
             where = judge(title, desc, link, hint)
             if not where:
                 continue
@@ -101,7 +106,8 @@ def main():
                 continue
             seen[link] = {'title': title, 'link': link, 'where': where, 'deadline': deadline(desc),
                           'summary': desc[:260], 'added': prev['added'] if prev else today}
-        print(feed, '->', n, 'relevant')
+        print(feed, '->', n, 'relevant of', total)
+        stats[feed] = '%d relevant of %d' % (n, total)
     keep = []
     for i in seen.values():
         if i.get('deadline') and i['deadline'] < today:
@@ -112,7 +118,7 @@ def main():
         keep.append(i)
     rank = {'Tanzania': 0, 'Africa': 1, 'Global': 2}
     keep.sort(key=lambda i: (i['added'], -rank[i['where']]), reverse=True)
-    json.dump({'updated': datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC'), 'items': keep[:80]},
+    json.dump({'updated': datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC'), 'items': keep[:80], 'sources': stats},
               open('funding.json', 'w'), ensure_ascii=False, indent=1)
     print(len(keep), 'open calls kept')
 
