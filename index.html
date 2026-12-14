@@ -251,6 +251,15 @@ input:focus,select:focus{outline:2px solid var(--green);border-color:transparent
 .tpick span{display:inline-block}.tpick label>span{padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:14.5px;background:#fff}
 .tpick input:checked+span{border-color:var(--green-d);background:var(--green-d);color:#fff;font-weight:600}
 .tpick input:focus-visible+span{outline:2px solid var(--orange,#d4640c);outline-offset:2px}
+.fbox{border:1px solid var(--line);border-radius:12px;margin:0 0 16px;overflow:hidden}
+.fhead{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;padding:12px 14px;cursor:pointer;color:var(--green-d);font-size:14.5px}
+.fchev{margin-left:auto;color:var(--muted)}#fdBody{padding:0 14px 12px}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.fitem{padding:10px 0;border-top:1px solid var(--line)}.fitem a{color:var(--green-d);font-weight:600;text-decoration:none}
+.fitem a:hover{text-decoration:underline}.fmeta{font-size:12.5px;color:var(--muted);margin-top:3px}
+.fnew{background:#d4640c;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700;margin-right:4px}
+.fbox small{display:block;font-size:11.5px;color:var(--muted);margin-top:6px}
+.mdot{position:relative}.mdot::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:#d4640c;border:2px solid #fff}
 .vbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 16px}
 .vhead{font-size:14px;color:var(--green-d);margin-bottom:8px}
 .vrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
@@ -867,6 +876,12 @@ textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius
       <div class="vbox"><div class="vhead">👁 <b data-i="vlT">Website visitors</b></div>
         <div class="vrow"><div><b id="vToday">–</b><span data-i="vlD">Today</span></div><div><b id="vWeek">–</b><span data-i="vlW">Last 7 days</span></div><div><b id="vAll">–</b><span data-i="vlA">Total</span></div></div>
         <small data-i="vlN">Counted since 7 Dec 2026. Each phone or computer is counted once per day.</small></div>
+      <div class="fbox"><button class="fhead" type="button" onclick="toggleFunding()">🔔 <b data-i="fdT">Funding alerts</b> <span class="badge hidden" id="fdBadge">0</span><span class="fchev" id="fdChev">▾</span></button>
+        <div id="fdBody" class="hidden">
+          <div class="fchips"><button class="chip on" data-w="" onclick="fdFilter(this)" data-i="fdAll">All</button><button class="chip" data-w="Tanzania" onclick="fdFilter(this)">🇹🇿 Tanzania</button><button class="chip" data-w="Africa" onclick="fdFilter(this)" data-i="fdAf">Africa</button><button class="chip" data-w="Global" onclick="fdFilter(this)" data-i="fdGl">Global</button></div>
+          <div id="fdList"></div>
+          <small id="fdNote"></small>
+        </div></div>
       <div class="tabs hidden" id="tabs">
         <button class="on" data-tab="pContrib" onclick="tab(this)" data-i="tbC">Contributions</button>
         <button data-tab="pInbox" onclick="tab(this)"><span data-i="tbI">Inbox</span> <span class="badge hidden" id="inBadge">0</span></button>
@@ -1041,6 +1056,7 @@ const SW = {
   dm4:"Tunawakaribisha kwa moyo mkunjufu jamii, wadau, wanaojitolea na marafiki kutembea safari hii pamoja nasi. Kwa pamoja, tunaweza kujenga mustakabali endelevu kwa Tanzania.",
   teamP2:"Wahifadhi na waelimishaji wenye uzoefu wanaofanya kazi na jamii zinazoishi jirani na maeneo yaliyohifadhiwa nchini Tanzania.",
   mpK:"Tunapofanya kazi", mpT:"Shughuli zetu kote Tanzania Bara", mpP:"CFT inafanya kazi na jamii, shule na wadau kote Tanzania Bara. Bonyeza alama au mahali kwenye orodha kujua zaidi.", mpLoad:"Ramani inapakia…",
+  fdT:"Taarifa za ufadhili", fdAll:"Zote", fdAf:"Afrika", fdGl:"Dunia",
   vlT:"Wageni wa tovuti", vlD:"Leo", vlW:"Siku 7 zilizopita", vlA:"Jumla", vlN:"Wanahesabiwa tangu 7 Des 2026. Kila simu au kompyuta inahesabiwa mara moja kwa siku.",
   msP:"Maeneo", msR:"Mikoa", msJ:"Miradi", tbM:"Maeneo ya ramani", plName:"Jina la mahali", plType:"Aina", plRegion:"Mkoa", plDesc:"Maelezo mafupi (Kiingereza)", plDescSw:"Maelezo mafupi kwa Kiswahili (si lazima)", plLoc:"Mahali", plPick:"📍 Chagua kwenye ramani", plAdd:"Ongeza kwenye ramani", plOn:"Yaliyo kwenye ramani",
   tyProj:"Eneo la mradi", tySch:"Shule", tyCom:"Jamii / kijiji", tyPar:"Mshirika", tyOff:"Ofisi", pickMsg:"📍 Bonyeza kwenye ramani kuchagua mahali",
@@ -1228,6 +1244,33 @@ if (cfg && cfg.apiKey) {
           .then(() => { try { localStorage.setItem('cft-v', today); } catch (e) {} }).catch(() => {});
       }
     } catch (e) {}
+    // ---------- funding alerts (members only; list refreshed daily by a GitHub Action) ----------
+    let fdItems = [], fdWhere = '', fdUpdated = null;
+    const fdSeenKey = 'cft-fd-seen';
+    const fdSeen = () => { try { return localStorage.getItem(fdSeenKey) || ''; } catch (e) { return ''; } };
+    const fdNewCount = () => { const s = fdSeen(); return fdItems.filter(i => !s || i.added > s).length; };
+    const fdDots = on => document.querySelectorAll('.ml, .tabbar button[onclick="openMembers()"]').forEach(b => b.classList.toggle('mdot', on));
+    const fdRender = () => {
+      const s = fdSeen(), list = fdItems.filter(i => !fdWhere || i.where === fdWhere);
+      const n = fdNewCount(); $('fdBadge').textContent = n; $('fdBadge').classList.toggle('hidden', !n);
+      $('fdList').innerHTML = list.length ? list.slice(0, 40).map(i => `<div class="fitem">${(!s || i.added > s) ? `<span class="fnew">${T('NEW', 'MPYA')}</span>` : ''}<a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a>
+        <div class="fmeta">${i.where === 'Tanzania' ? '🇹🇿 Tanzania' : i.where === 'Africa' ? '🌍 ' + T('Africa', 'Afrika') : '🌐 ' + T('Global', 'Dunia')} · ${i.deadline ? T('Deadline ', 'Mwisho ') + new Date(i.deadline + 'T12:00').toLocaleDateString(lang === 'sw' ? 'sw-TZ' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : T('Deadline: see the call', 'Mwisho: angalia tangazo')}</div></div>`).join('')
+        : `<p class="fmeta">${T('No open calls in this group right now.', 'Hakuna fursa zilizo wazi kwa sasa katika kundi hili.')}</p>`;
+      $('fdNote').textContent = T('Open calls for NGOs working on environment, farming, women and children. Updated daily', 'Fursa zilizo wazi kwa mashirika yanayofanya kazi ya mazingira, kilimo, wanawake na watoto. Husasishwa kila siku') + (fdUpdated ? ' (' + fdUpdated + ')' : '') + T('. Always check eligibility on the funder\'s page.', '. Hakikisha vigezo kwenye ukurasa wa mfadhili.');
+    };
+    const loadFunding = async () => {
+      try {
+        const r = await fetch('https://raw.githubusercontent.com/cfttanzania/cfttanzania.github.io/main/funding.json?t=' + Date.now());
+        const d = await r.json(); fdItems = d.items || []; fdUpdated = d.updated;
+      } catch (e) { fdItems = []; }
+      fdRender(); fdDots(fdNewCount() > 0);
+    };
+    window.toggleFunding = () => {
+      const open = $('fdBody').classList.toggle('hidden') === false; $('fdChev').textContent = open ? '▴' : '▾';
+      if (!open && fdItems.length) { try { localStorage.setItem(fdSeenKey, fdItems.reduce((a, i) => i.added > a ? i.added : a, '')); } catch (e) {} fdRender(); fdDots(false); }
+    };
+    window.fdFilter = b => { document.querySelectorAll('.fchips .chip').forEach(c => c.classList.toggle('on', c === b)); fdWhere = b.dataset.w; fdRender(); };
+
     const loadVisits = async () => {
       try {
         const days = await Promise.all([0, 1, 2, 3, 4, 5, 6].map(o => F.getDoc(F.doc(db, 'stats', 'd-' + tzDay(o)))));
@@ -1372,11 +1415,11 @@ if (cfg && cfg.apiKey) {
       isAdmin = !!(u && u.email && ADMINS.includes(u.email.toLowerCase()));
       $('tabs').classList.toggle('hidden', !isAdmin);
       if (!isAdmin) tab(document.querySelector('#tabs button[data-tab="pContrib"]'));
-      if (!u) { rows = []; inbox = []; $('dash').classList.add('hidden'); $('login').classList.remove('hidden'); $('nameBox').classList.add('hidden'); return; }
+      if (!u) { fdDots(false); rows = []; inbox = []; $('dash').classList.add('hidden'); $('login').classList.remove('hidden'); $('nameBox').classList.add('hidden'); return; }
       $('login').classList.add('hidden'); $('dash').classList.remove('hidden');
       $('who').textContent = u.displayName || u.email;
       $('nameBox').classList.toggle('hidden', !!u.displayName);
-      loadVisits();
+      loadVisits(); loadFunding();
       unsubs.push(F.onSnapshot(F.query(F.collection(db, 'contributions'), F.orderBy('created', 'desc')),
         snap => { rows = snap.docs.map(d => d.data()); renderRows(); }, () => { rows = []; renderRows(); }));
       if (isAdmin) {
@@ -1387,7 +1430,7 @@ if (cfg && cfg.apiKey) {
     });
     // re-render live parts when language changes
     const _set = window.setLang;
-    window.setLang = l => { _set(l); renderNews(); if (isAdmin) { renderInbox(); renderMine(); } };
+    window.setLang = l => { _set(l); renderNews(); if (me) fdRender(); if (isAdmin) { renderInbox(); renderMine(); } };
   } catch (e) { console.error('Live features could not start', e); }
 }
 </script>
