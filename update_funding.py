@@ -3,9 +3,11 @@ Runs daily on GitHub Actions. Source: fundsforNGOs RSS feeds."""
 import json, re, html, datetime, urllib.request, xml.etree.ElementTree as ET
 
 # (feed address, region the feed itself guarantees or None)
-FEEDS = [('https://www2.fundsforngos.org/tag/tanzania/feed/?paged=%d' % p, 'Tanzania') for p in range(1, 4)] + \
-        [('https://www2.fundsforngos.org/tag/africa/feed/', 'Africa'), ('https://www2.fundsforngos.org/tag/east-africa/feed/', 'Africa')] + \
-        [('https://www2.fundsforngos.org/feed/?paged=%d' % p, None) for p in range(1, 11)]
+TVG = 'https://www.terravivagrants.org'
+FFN = 'https://www2.fundsforngos.org'
+FEEDS = [(TVG + '/tag/tanzania/feed/', 'Tanzania'), (TVG + '/tag/east-africa/feed/', 'Africa'), (TVG + '/tag/africa/feed/', 'Africa')] + \
+        [(TVG + '/feed/?paged=%d' % p, None) for p in range(1, 6)] + \
+        [(FFN + '/feed/?paged=%d' % p, None) for p in range(1, 11)]
 CALL_WORDS = ['call', 'apply', 'application', 'proposal', 'grant', 'fund', 'rfp', 'request for', 'open for', 'submit', 'award', 'competition', 'challenge', 'tender', 'expression of interest']
 TZ = ['tanzania', 'tanzanian', 'mwanza', 'dodoma', 'dar es salaam']
 AFRICA = ['east africa', 'eastern africa', 'sub-saharan', 'africa', 'african', 'kenya', 'uganda', 'rwanda', 'burundi', 'eac ']
@@ -28,22 +30,25 @@ def clean(s):
 
 def deadline(text):
     t = text.lower()
-    m = re.search(r'deadline[:\s]*([0-9]{1,2})[-\s/]([a-z]{3,9})[-\s/,]*([0-9]{2,4})', t)
-    if m:
-        d, mo, y = m.groups()
-    else:
-        m = re.search(r'deadline[:\s]*([a-z]{3,9})\s+([0-9]{1,2}),?\s+([0-9]{4})', t)
-        if not m:
-            return None
-        mo, d, y = m.groups()
-    mo = MONTHS.get(mo[:3])
-    if not mo:
-        return None
-    y = int(y) + (2000 if int(y) < 100 else 0)
-    try:
-        return datetime.date(y, mo, int(d)).isoformat()
-    except ValueError:
-        return None
+    for m in re.finditer(r'deadline', t):
+        w = t[m.end():m.end() + 90]
+        d = re.search(r'([0-9]{1,2})(?:st|nd|rd|th)?[-\s/]+([a-z]{3,9})[-\s/,]+([0-9]{4}|[0-9]{2}\b)', w)
+        if d:
+            day, mo, y = d.groups()
+        else:
+            d = re.search(r'([a-z]{3,9})\s+([0-9]{1,2})(?:st|nd|rd|th)?,?\s+([0-9]{4})', w)
+            if not d:
+                continue
+            mo, day, y = d.groups()
+        mo = MONTHS.get(mo[:3])
+        if not mo:
+            continue
+        y = int(y) + (2000 if int(y) < 100 else 0)
+        try:
+            return datetime.date(y, mo, int(day)).isoformat()
+        except ValueError:
+            continue
+    return None
 
 def has(text, words):
     return any(w in text for w in words)
@@ -94,6 +99,9 @@ def main():
             title = clean(it.findtext('title'))
             link = (it.findtext('link') or '').strip()
             desc = clean(it.findtext('description'))
+            body = clean(it.findtext('{http://purl.org/rss/1.0/modules/content/}encoded'))
+            if body:
+                desc = (desc + ' ' + body)[:4000]
             if not title or not link:
                 continue
             total += 1
