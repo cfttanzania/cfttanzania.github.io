@@ -15,7 +15,9 @@ GLOBAL = ['global', 'worldwide', 'international', 'developing countries', 'low- 
           'lmic', 'all countries', 'any country', 'eligible countries', 'odа-eligible', 'oda-eligible', 'global south']
 TOPIC = ['environment', 'climate', 'biodiversity', 'forest', 'tree', 'agricultur', 'farm', 'food', 'women', 'girl', 'gender',
          'child', 'youth', 'conservation', 'nature', 'water', 'land', 'sustainab', 'community', 'livelihood', 'restoration']
-SKIP_URL = ['/fellowships/', '/scholarship', '/events/', '/articles/']
+# fundsforNGOs now files every post, grants included, under /fellowships/, so that path is not skipped;
+# real fellowships are still dropped by the title words below.
+SKIP_URL = ['/scholarship', '/events/', '/articles/']
 SKIP_TITLE = ['fellowship', 'residency', 'scholarship', 'phd', 'artist', 'music', 'film', 'journalis', 'internship', 'conference',
               'questions to ask', 'how to', 'tips', 'guide to', 'lessons', 'mistakes', 'ways to', 'what is', 'understanding']
 # a title naming one of these places (and no African one) is a call for that country only
@@ -96,7 +98,12 @@ def main():
     today = datetime.date.today().isoformat()
     # old entries are judged again with today's rules; they keep the day they were first added
     stats = {}
-    seen = {i['link']: i for i in old if judge(i['title'], i.get('summary', ''), i['link'], i['where'] if i['where'] == 'Tanzania' else None)}
+    # the saved summary is cut short and may have lost the deadline line, so give it back before judging again
+    def old_text(i):
+        d = i.get('deadline')
+        return i.get('summary', '') + (' Deadline: ' + datetime.date.fromisoformat(d).strftime('%d %b %Y') if d else '')
+    first_added = {i['link']: i.get('added', today) for i in old}
+    seen = {i['link']: i for i in old if judge(i['title'], old_text(i), i['link'], i['where'] if i['where'] == 'Tanzania' else None)}
     for feed, hint in FEEDS:
         try:
             root = ET.fromstring(get(feed))
@@ -123,7 +130,7 @@ def main():
             if prev and {'Tanzania': 0, 'Africa': 1, 'Global': 2}[prev['where']] <= {'Tanzania': 0, 'Africa': 1, 'Global': 2}[where]:
                 continue
             seen[link] = {'title': title, 'link': link, 'where': where, 'deadline': deadline(desc),
-                          'summary': desc[:260], 'added': prev['added'] if prev else today}
+                          'summary': desc[:260], 'added': first_added.get(link, today)}
         print(feed, '->', n, 'relevant of', total)
         stats[feed] = '%d relevant of %d' % (n, total)
     keep = []
